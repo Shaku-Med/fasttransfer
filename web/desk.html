@@ -194,8 +194,30 @@
     #sendat { height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--list); color: inherit; }
     #socialbody { padding: 16px 24px 24px; max-width: 720px; }
     #socialform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #socialas { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--hover); }
+    #socialas label { position: relative; }
+    #socialas input { position: absolute; opacity: 0; pointer-events: none; }
+    #socialas span { display: flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 6px; color: var(--muted); transition: background 160ms var(--ease), color 160ms var(--ease); }
+    #socialas label:hover span { color: var(--ink); }
+    #socialas input:checked + span { background: var(--menu); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+    #socialas input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+    #count, #extra { flex: none; white-space: nowrap; }
+    #mp3job { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #mp3job[hidden] { display: none; }
+    #mp3job span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+    #mp3job i { flex: none; width: 64px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+    #mp3job i b { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 200ms var(--ease); }
+    #mp3stop { height: 22px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+    #mp3stop:hover { background: var(--hover); color: var(--ink); }
     #socialurl { flex: 1; min-width: 240px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--list); color: inherit; }
     #socialline { margin: 12px 0 0; min-height: 1.2em; overflow-wrap: anywhere; }
+    #toolsbox { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--list); }
+    #toolsbox[hidden] { display: none; }
+    #toolsrow { display: flex; align-items: center; gap: 12px; }
+    #toolsrow .what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    #toolsrow .what span { color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    #toolsbar { height: 4px; margin: 10px 0 0; border-radius: 2px; background: var(--line); overflow: hidden; }
+    #toolsfill { height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 200ms var(--ease); }
     #socialbar { height: 4px; margin: 12px 0 0; border-radius: 2px; background: var(--line); overflow: hidden; }
     #socialfill { height: 100%; width: 0; background: var(--accent); }
     #socialhelp { margin: 16px 0 0; }
@@ -1246,7 +1268,66 @@
     .sum { color: var(--muted); font-size: 12px; padding-right: 8px; white-space: nowrap; }
     #updsub { white-space: normal; }
     .relaylede { margin: 0; padding: 12px 16px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    #relayurlrow .what input { margin-top: 6px; }
+    #cfscrim {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #cfbox {
+      position: relative;
+      width: min(520px, 100%);
+      max-height: 100%;
+      overflow: auto;
+      background: var(--menu);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 16px 16px 14px;
+      animation: pop 160ms var(--ease);
+    }
+    #cfbox h2 { margin: 0 32px 4px 0; font-size: 16px; font-weight: 600; }
+    #cfbox .lede { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+    #cfclose { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: inherit; }
+    #cfclose svg { width: 12px; height: 12px; }
+    #cfclose:hover { background: var(--hover); }
+    .cfsteps { list-style: none; margin: 0; padding: 0; }
+    .cfsteps > li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+    .cfsteps .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--hover); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .cfsteps .what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .cfsteps .what span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    #cftokenrow { display: flex; gap: 8px; margin-top: 8px; }
+    #cftokenrow input { flex: 1; min-width: 0; }
+    #cflog { list-style: none; margin: 0 0 12px; padding: 0; }
+    #cflog li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); line-height: 1.5; }
+    #cflog li:first-child { border-top: 0; }
+    #cflog li.running { animation: fadeIn 160ms var(--ease); }
+    #cflog .mark { flex: none; width: 16px; height: 16px; margin-top: 2px; display: flex; align-items: center; justify-content: center; }
+    #cflog .mark svg { width: 12px; height: 12px; }
+    #cflog li.running .mark::before { content: ""; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite; }
+    #cflog li.done { color: var(--muted); }
+    #cflog li.failed .mark { border-radius: 50%; background: var(--hover); }
+    #cferr { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--hover); line-height: 1.5; overflow-wrap: anywhere; }
+    #cfready { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--sel); line-height: 1.5; overflow-wrap: anywhere; }
+    #cfready b { display: block; }
+    .cffoot { display: flex; justify-content: flex-end; gap: 8px; }
+    #cfown { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+    #cfown summary { list-style: none; cursor: default; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; margin: 0 -8px; border-radius: 6px; color: var(--muted); }
+    #cfown summary::-webkit-details-marker { display: none; }
+    #cfown summary::before { content: ""; width: 6px; height: 6px; border-right: 1.4px solid currentColor; border-bottom: 1.4px solid currentColor; transform: rotate(-45deg); transition: transform 160ms var(--ease); }
+    #cfown[open] summary::before { transform: rotate(45deg); }
+    #cfown summary:hover { background: var(--hover); }
+    #cfurlrow { display: flex; gap: 8px; margin: 8px 0 4px; }
+    #cfurlrow input { flex: 1; min-width: 0; }
+    #cfown .hand { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    #cfown code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 1px 4px; border-radius: 4px; background: var(--hover); color: var(--ink); user-select: all; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #cfbox, #cflog li.running { animation: none; } }
     .relaylink { display: flex; gap: 16px; align-items: center; padding: 14px 16px; }
     #relayqr { width: 160px; height: 160px; flex: none; padding: 6px; box-sizing: border-box; background: #fff; border-radius: 6px; }
     .relaysteps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -1425,7 +1506,7 @@
             </div>
             <div id="rows"></div>
           </div>
-          <div id="status"><span id="count">0 items</span><span id="extra"></span><span class="spacer"></span><button id="savepath" type="button" title="Change the save folder"></button></div>
+          <div id="status"><span id="count">0 items</span><span id="extra"></span><span class="spacer"></span><span id="mp3job" role="status" hidden><span id="mp3line"></span><i><b id="mp3fill"></b></i><button id="mp3stop" type="button">Stop</button></span><button id="savepath" type="button" title="Change the save folder"></button></div>
         </section>
 
         <section id="textview" class="page" hidden>
@@ -1497,10 +1578,10 @@
                 <div class="card" id="relaycard">
                   <div class="cardhead"><h2>College mode</h2><span id="relaysum" class="sum"></span></div>
                   <p class="relaylede">For when the phone cannot reach this PC, like a college lab or guest Wi-Fi. Both go through your relay on the internet instead, and everything is encrypted so the relay cannot read it. No admin rights needed.</p>
-                  <form id="relayurlrow" class="setting" hidden>
-                    <div class="what"><b>Relay address</b><input id="relayurl" class="find" type="url" placeholder="https://fasttransfer-relay.you.workers.dev" maxlength="200" autocomplete="off" spellcheck="false" aria-label="Relay address" /></div>
-                    <button id="relayurlsave" class="btn" type="submit">Save</button>
-                  </form>
+                  <div id="relaynone" class="setting" hidden>
+                    <div class="what"><b>No relay yet</b><span id="relaynoneline">Free on Cloudflare, set up for you</span></div>
+                    <button id="relaysetup" class="btn primary" type="button">Set up</button>
+                  </div>
                   <div id="relayoff" class="setting" hidden>
                     <div class="what"><b>Relay</b><span id="relayhost"></span></div>
                     <button id="relayedit" class="btn quiet" type="button">Change</button>
@@ -1566,11 +1647,23 @@
           <div id="socialbody">
             <form id="socialform">
               <input id="socialurl" type="url" inputmode="url" placeholder="Paste a link" aria-label="Link" maxlength="2000" autocomplete="off" spellcheck="false" />
+              <div id="socialas" role="radiogroup" aria-label="Save as">
+                <label><input type="radio" name="socialas" value="video" checked /><span>Video</span></label>
+                <label><input type="radio" name="socialas" value="mp3" /><span>MP3</span></label>
+              </div>
               <button id="socialgo" class="btn primary" type="submit">Download</button>
               <button id="socialcancel" class="btn" type="button" hidden>Cancel</button>
             </form>
             <p id="socialline"></p>
             <div id="socialbar" hidden><div id="socialfill"></div></div>
+            <div id="toolsbox" hidden>
+              <div id="toolsrow">
+                <div class="what"><b id="toolstitle">Set up ffmpeg and yt-dlp</b><span id="toolsline"></span></div>
+                <button id="toolsgo" class="btn primary" type="button">Set up tools</button>
+                <button id="toolsstop" class="btn" type="button" hidden>Stop</button>
+              </div>
+              <div id="toolsbar" hidden><div id="toolsfill"></div></div>
+            </div>
             <p class="lede" id="socialhelp">Share this one FastTransfer.exe. The other Windows PC needs WebView2, which comes with Edge. The first launch may extract helper tools.</p>
           </div>
         </section>
@@ -1667,6 +1760,55 @@
         <button id="sendpick" type="button">Add files</button>
         <button id="sendgo" type="button">Send</button>
       </div>
+    </div>
+  </div>
+  <div id="cfscrim" hidden>
+    <div id="cfbox" role="dialog" aria-modal="true" aria-labelledby="cftitle">
+      <button id="cfclose" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+      <h2 id="cftitle">Your relay</h2>
+      <p class="lede">College mode passes files through a small relay that runs on your own free Cloudflare account. FastTransfer sets it up for you, nothing to install.</p>
+      <div id="cfform">
+        <ol class="cfsteps">
+          <li>
+            <span class="n">1</span>
+            <div class="what"><b>Sign in to Cloudflare</b><span>Make a free account if you do not have one. No card needed.</span></div>
+            <button class="btn small" type="button" data-cfopen="signup">Open Cloudflare</button>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div class="what"><b>Make a token</b><span>The page opens with the right permissions picked. Press Continue to summary, then Create Token, then copy the token it shows.</span></div>
+            <button class="btn small" type="button" data-cfopen="token">Make token</button>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div class="what">
+              <b>Paste it here</b><span>Only used for this setup and never saved. You can delete it on Cloudflare afterwards.</span>
+              <form id="cftokenrow">
+                <input id="cftoken" class="find" type="password" maxlength="120" placeholder="Cloudflare API token" autocomplete="off" spellcheck="false" aria-label="Cloudflare API token" />
+                <button class="btn primary" type="submit">Set up</button>
+              </form>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div id="cfrun" hidden>
+        <ul id="cflog" aria-live="polite"></ul>
+        <p id="cferr" role="alert" hidden></p>
+        <p id="cfready" hidden><b>Your relay is ready</b><span id="cfreadyurl"></span></p>
+        <div class="cffoot">
+          <button id="cfstop" class="btn" type="button">Stop</button>
+          <button id="cfretry" class="btn" type="button">Try again</button>
+          <button id="cfdone" class="btn primary" type="button">Done</button>
+        </div>
+      </div>
+      <details id="cfown">
+        <summary>I already have a relay</summary>
+        <form id="cfurlrow">
+          <input id="cfurl" class="find" type="url" placeholder="https://fasttransfer-relay.you.workers.dev" maxlength="200" autocomplete="off" spellcheck="false" aria-label="Relay address" />
+          <button class="btn" type="submit">Save</button>
+        </form>
+        <p class="hand">Saved on this PC only. To make one by hand with Node instead, run <code>npx wrangler deploy</code> inside the <code>relay</code> folder of the FastTransfer source and paste the workers.dev address it prints.</p>
+      </details>
     </div>
   </div>
   <div id="scanscrim" hidden>
@@ -2333,6 +2475,7 @@
           showMenu(event.clientX, event.clientY, [
             { label: "Open", hint: "Enter", run: () => openPreview(entry.rel) },
             sendItem,
+            ...(entry.kind === "video" ? [{ label: "Save as MP3", run: () => startMP3(entry) }] : []),
             { label: "Copy as path", run: () => copyText(entry.path, "Path copied") },
             { label: "Copy name", run: () => copyText(entry.name, "Name copied") },
             { label: "Rename", run: () => openInfo(entry, true) },
@@ -4186,6 +4329,12 @@
         loadUpdate();
       } else if (ev.kind === "relay") {
         loadRelay(ev.text === "text");
+      } else if (ev.kind === "relaysetup") {
+        loadRelaySetup();
+      } else if (ev.kind === "mp3") {
+        noteMP3(ev);
+      } else if (ev.kind === "tools") {
+        loadTools();
       } else if (ev.kind === "control-ask" || ev.kind === "control") {
         loadControl();
         if (ev.kind === "control" && ev.text === "start" && ev.name) {
@@ -4267,14 +4416,13 @@
     // College mode. The phone and this PC meet through the relay instead of
     // the local network, for places where they cannot see each other.
     const relayEls = {
-      sum: document.getElementById("relaysum"), urlRow: document.getElementById("relayurlrow"), url: document.getElementById("relayurl"),
+      sum: document.getElementById("relaysum"), none: document.getElementById("relaynone"), noneLine: document.getElementById("relaynoneline"),
       off: document.getElementById("relayoff"), host: document.getElementById("relayhost"), on: document.getElementById("relayon"),
       qr: document.getElementById("relayqr"), line: document.getElementById("relayline"), sendLine: document.getElementById("relaysendline"),
       pickBtn: document.getElementById("relaypickbtn"), pick: document.getElementById("relaypick"), bar: document.getElementById("relaybar"),
       text: document.getElementById("relaytext"), texts: document.getElementById("relaytexts"),
     };
     let relayState = null;
-    let relayEditing = false;
     let relayLink = "";
     let relayQueue = Promise.resolve();
     let relayQueued = 0;
@@ -4283,8 +4431,8 @@
       if (!v) return;
       relayState = v;
       const hasURL = !!v.url;
-      relayEls.urlRow.hidden = v.on || !(relayEditing || !hasURL);
-      relayEls.off.hidden = !hasURL || v.on || relayEditing;
+      relayEls.none.hidden = hasURL || v.on;
+      relayEls.off.hidden = !hasURL || v.on;
       relayEls.on.hidden = !v.on;
       relayEls.host.textContent = hasURL ? v.url.replace(/^https?:\/\//, "") : "";
       relayEls.sum.textContent = !v.on ? "Off" : v.peer ? "Connected" : "Waiting";
@@ -4379,18 +4527,119 @@
       });
     }
 
-    relayEls.urlRow.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (await relayAction({ action: "url", url: relayEls.url.value })) {
-        relayEditing = false;
-        paintRelay(relayState);
+    document.getElementById("relaysetup").addEventListener("click", openRelaySetup);
+    document.getElementById("relayedit").addEventListener("click", openRelaySetup);
+
+    // Relay setup. The token goes to FastTransfer once, which publishes the
+    // relay to the person's own Cloudflare account and keeps only the address.
+    const cf = {
+      scrim: document.getElementById("cfscrim"), form: document.getElementById("cfform"), run: document.getElementById("cfrun"),
+      token: document.getElementById("cftoken"), log: document.getElementById("cflog"), err: document.getElementById("cferr"),
+      ready: document.getElementById("cfready"), readyURL: document.getElementById("cfreadyurl"), own: document.getElementById("cfown"),
+      url: document.getElementById("cfurl"), stop: document.getElementById("cfstop"), retry: document.getElementById("cfretry"), done: document.getElementById("cfdone"),
+    };
+    let cfWatching = false;
+    let cfSetupRunning = false;
+    const cfMarks = {
+      done: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      failed: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
+    };
+
+    function paintRelaySetup(v) {
+      if (!v) return;
+      cfSetupRunning = v.running;
+      relayEls.noneLine.textContent = v.running ? "Setting up your relay" : "Free on Cloudflare, set up for you";
+      if (v.running) cfWatching = true;
+      cf.form.hidden = cfWatching;
+      cf.run.hidden = !cfWatching;
+      cf.own.hidden = v.running;
+      if (!cfWatching) return;
+      cf.log.replaceChildren(...(v.steps || []).map((step) => {
+        const li = document.createElement("li");
+        li.className = step.state;
+        const mark = document.createElement("span");
+        mark.className = "mark";
+        mark.innerHTML = cfMarks[step.state] || "";
+        const text = document.createElement("span");
+        text.textContent = step.text;
+        li.append(mark, text);
+        return li;
+      }));
+      const failed = !v.running && !!v.error;
+      const ready = !v.running && !v.error && !!v.url;
+      cf.err.hidden = !failed;
+      cf.err.textContent = failed ? sentence(v.error) : "";
+      cf.ready.hidden = !ready;
+      cf.readyURL.textContent = ready ? v.url.replace(/^https:\/\//, "") : "";
+      cf.stop.hidden = !v.running;
+      cf.retry.hidden = v.running || ready;
+      cf.done.hidden = v.running || !ready;
+    }
+
+    async function loadRelaySetup() {
+      try {
+        const res = await fetch("/api/desk/relay/setup", { cache: "no-store" });
+        if (res.ok) paintRelaySetup(await res.json());
+      } catch (err) {}
+    }
+
+    async function relaySetupAction(body) {
+      try {
+        const res = await fetch("/api/desk/relay/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          toast("Relay setup", sentence(data.error || "Try again in a moment"));
+          paintRelaySetup(data.setup);
+          return false;
+        }
+        paintRelaySetup(data);
+        return true;
+      } catch (err) {
+        toast("Relay setup", "Could not reach FastTransfer");
+        return false;
       }
+    }
+
+    function openRelaySetup() {
+      cfWatching = cfSetupRunning;
+      cf.token.value = "";
+      cf.url.value = relayState && relayState.url ? relayState.url : "";
+      cf.own.open = !!(relayState && relayState.url);
+      cf.scrim.hidden = false;
+      paintRelaySetup({ running: cfSetupRunning, steps: [] });
+      loadRelaySetup();
+      if (!cfWatching) (cf.own.open ? cf.url : cf.token).focus();
+    }
+
+    function closeRelaySetup() {
+      cf.scrim.hidden = true;
+      cf.token.value = "";
+    }
+
+    cf.scrim.addEventListener("click", (event) => { if (event.target === cf.scrim) closeRelaySetup(); });
+    document.getElementById("cfclose").addEventListener("click", closeRelaySetup);
+    cf.scrim.querySelectorAll("[data-cfopen]").forEach((btn) => {
+      btn.addEventListener("click", () => relaySetupAction({ action: "open", open: btn.dataset.cfopen }));
     });
-    document.getElementById("relayedit").addEventListener("click", () => {
-      relayEditing = true;
-      relayEls.url.value = relayState ? relayState.url : "";
-      paintRelay(relayState);
-      relayEls.url.focus();
+    document.getElementById("cftokenrow").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const token = cf.token.value.trim();
+      if (!token) { cf.token.focus(); return; }
+      cfWatching = true;
+      const ok = await relaySetupAction({ action: "start", token });
+      cf.token.value = "";
+      if (!ok) { cfWatching = false; loadRelaySetup(); cf.token.focus(); }
+    });
+    cf.stop.addEventListener("click", () => relaySetupAction({ action: "stop" }));
+    cf.retry.addEventListener("click", () => {
+      cfWatching = false;
+      loadRelaySetup();
+      cf.token.focus();
+    });
+    cf.done.addEventListener("click", closeRelaySetup);
+    document.getElementById("cfurlrow").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (await relayAction({ action: "url", url: cf.url.value })) closeRelaySetup();
     });
     document.getElementById("relaystart").addEventListener("click", () => relayAction({ action: "start" }));
     document.getElementById("relaystop").addEventListener("click", () => relayAction({ action: "stop" }));
@@ -4824,7 +5073,7 @@
       const res = await fetch("/api/social", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, all: target.all, device: target.device }),
+        body: JSON.stringify({ url, all: target.all, device: target.device, mp3: document.querySelector('input[name="socialas"]:checked').value === "mp3" }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -4840,6 +5089,111 @@
       const data = await res.json().catch(() => ({}));
       paintSocial(data);
     }
+
+    // Save as MP3. The PC makes one at a time and shows it in the status bar.
+    const mp3Els = { job: document.getElementById("mp3job"), line: document.getElementById("mp3line"), fill: document.getElementById("mp3fill") };
+
+    function paintMP3(v) {
+      mp3Els.job.hidden = !v || !v.running;
+      if (!v || !v.running) return;
+      const pct = Math.max(0, Math.min(100, Number(v.percent) || 0));
+      mp3Els.line.textContent = "Making MP3 of " + v.name + (pct ? " · " + Math.floor(pct) + "%" : "");
+      mp3Els.fill.style.width = pct + "%";
+    }
+
+    async function loadMP3() {
+      try {
+        const res = await fetch("/api/desk/mp3", { cache: "no-store" });
+        if (res.ok) paintMP3(await res.json());
+      } catch (err) {}
+    }
+
+    async function mp3Action(body) {
+      try {
+        const res = await fetch("/api/desk/mp3", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const fix = toolsState && toolsState.supported && !toolsState.ffmpeg ? { label: "Set up", run: () => showPage("social") } : undefined;
+          toast("Could not make the MP3", sentence(data.error || "Try again in a moment"), fix);
+          return;
+        }
+        paintMP3(data);
+      } catch (err) {
+        toast("Could not make the MP3", "Could not reach FastTransfer");
+      }
+    }
+
+    function startMP3(entry) {
+      if (entry && entry.kind === "video") mp3Action({ action: "start", path: entry.rel });
+    }
+
+    function noteMP3(ev) {
+      if (ev.text === "start" || ev.text === "progress") { loadMP3(); return; }
+      paintMP3(null);
+      if (ev.text === "done") {
+        if (current() === parentRel(ev.path)) { lastSig = ""; load(); }
+        toast("MP3 saved", ev.name, { label: "Show", run: () => revealInboxItem({ rel: ev.path }) });
+      } else if (ev.text === "error" && ev.dest !== "stopped") {
+        toast("Could not make the MP3", sentence(ev.dest || "Something went wrong"));
+      }
+    }
+
+    document.getElementById("mp3stop").addEventListener("click", () => mp3Action({ action: "stop" }));
+    loadMP3();
+
+    // On Linux, ffmpeg and yt-dlp can be fetched into FastTransfer's own
+    // folder. Windows has them inside the app, so this never shows there.
+    let toolsState = null;
+    const toolsEls = {
+      box: document.getElementById("toolsbox"), title: document.getElementById("toolstitle"), line: document.getElementById("toolsline"),
+      go: document.getElementById("toolsgo"), stop: document.getElementById("toolsstop"), bar: document.getElementById("toolsbar"), fill: document.getElementById("toolsfill"),
+    };
+
+    function paintTools(v) {
+      if (!v) return;
+      const was = toolsState;
+      toolsState = v;
+      document.getElementById("socialhelp").hidden = v.supported;
+      const missing = !v.yt || !v.ffmpeg;
+      toolsEls.box.hidden = !v.supported || !(missing || v.running);
+      if (toolsEls.box.hidden) {
+        if (was && was.running && !v.error) { flash("Tools are ready"); loadSocial(); }
+        return;
+      }
+      const which = !v.yt && !v.ffmpeg ? "ffmpeg and yt-dlp" : !v.yt ? "yt-dlp" : "ffmpeg";
+      toolsEls.title.textContent = v.running ? "Setting up " + which : "Set up " + which;
+      toolsEls.line.textContent = v.running ? v.step || "Starting"
+        : v.error ? sentence(v.error)
+        : "FastTransfer downloads " + which + " from the yt-dlp project on GitHub and checks each file against its published checksum. No password needed, and it all stays in FastTransfer's own folder.";
+      toolsEls.go.hidden = v.running;
+      toolsEls.go.textContent = v.error ? "Try again" : "Set up tools";
+      toolsEls.stop.hidden = !v.running;
+      toolsEls.bar.hidden = !v.running;
+      toolsEls.fill.style.width = Math.max(0, Math.min(100, Number(v.percent) || 0)) + "%";
+      if (was && was.running && !v.running) loadSocial();
+    }
+
+    async function loadTools() {
+      try {
+        const res = await fetch("/api/desk/tools", { cache: "no-store" });
+        if (res.ok) paintTools(await res.json());
+      } catch (err) {}
+    }
+
+    async function toolsAction(action) {
+      try {
+        const res = await fetch("/api/desk/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { toast("Tool setup", sentence(data.error || "Try again in a moment")); loadTools(); return; }
+        paintTools(data);
+      } catch (err) {
+        toast("Tool setup", "Could not reach FastTransfer");
+      }
+    }
+
+    toolsEls.go.addEventListener("click", () => toolsAction("start"));
+    toolsEls.stop.addEventListener("click", () => toolsAction("stop"));
+    loadTools();
 
     let inboxItems = [];
     let pendingOpen = "";
@@ -5746,6 +6100,7 @@
       if (event.key === "Escape") {
         const moremenu = document.getElementById("moremenu");
         if (!moremenu.hidden) { moremenu.hidden = true; return; }
+        if (!cf.scrim.hidden) { closeRelaySetup(); return; }
         if (!document.getElementById("scanscrim").hidden) { closeScanModal(); return; }
         if (!document.getElementById("sendsrim").hidden) { closeSendModal(); return; }
         if (!menu.hidden) { hideMenu(); return; }

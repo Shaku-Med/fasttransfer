@@ -79,7 +79,7 @@ func TestSocialDirStaysInsideSaveRoot(t *testing.T) {
 func TestSocialArgsAreFixed(t *testing.T) {
 	page := "https://youtu.be/abcdefghijk?x=1&--exec=calc"
 	dir := filepath.Join(string(filepath.Separator), "save", "Social media", "youtube.com")
-	args := socialArgs(page, dir, filepath.Join("app", "ffmpeg.exe"))
+	args := socialArgs(page, dir, filepath.Join("app", "ffmpeg.exe"), false)
 	if args[len(args)-2] != "--" || args[len(args)-1] != page {
 		t.Fatalf("url was not a single argument: %v", args)
 	}
@@ -112,11 +112,11 @@ func TestSocialMissingTool(t *testing.T) {
 	t.Cleanup(func() { lookupYT = old })
 	w := serve(mux, deskReq("GET", "/api/social", ""))
 	view := decode[socialView](t, w)
-	if view.YT || !strings.Contains(view.Hint, "yt-dlp.exe") {
+	if view.YT || !strings.Contains(view.Hint, "yt-dlp") {
 		t.Fatalf("%+v", view)
 	}
 	w = serve(mux, deskReq("POST", "/api/social", `{"url":"https://youtu.be/abcdefghijk","all":true}`))
-	if w.Code != 400 || !strings.Contains(w.Body.String(), "yt-dlp.exe") {
+	if w.Code != 400 || !strings.Contains(w.Body.String(), "yt-dlp") {
 		t.Fatalf("%d %s", w.Code, w.Body.String())
 	}
 	if social.running {
@@ -161,6 +161,9 @@ func TestSocialSendOnlyWhenConnected(t *testing.T) {
 
 func TestPhoneSocialUsesTheSameDownload(t *testing.T) {
 	mux := testServer(t).routes()
+	oldYT := lookupYT
+	lookupYT = func() string { return "yt-dlp" }
+	t.Cleanup(func() { lookupYT = oldYT })
 	kitchen := hello(t, mux, "192.168.1.71", deviceKey(11), "Kitchen")
 	other := hello(t, mux, "192.168.1.72", deviceKey(12), "Pixel")
 	kitchenHandle := handleOf(t, mux, "Kitchen")

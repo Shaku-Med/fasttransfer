@@ -530,6 +530,10 @@
       </div>
       <h2>Social media</h2>
       <p class="lede">Paste a link. This PC saves it under Social media.</p>
+      <div class="seg" role="radiogroup" aria-label="Save as">
+        <label><input type="radio" name="socialas" value="video" checked /><span>Video</span></label>
+        <label><input type="radio" name="socialas" value="mp3" /><span>MP3 only</span></label>
+      </div>
       <form id="socialform" class="card socialcard">
         <input id="socialurl" type="url" inputmode="url" maxlength="2000" placeholder="Paste a link" aria-label="Link" autocomplete="off" spellcheck="false" />
         <button class="btn primary" id="socialgo" type="submit">Download</button>
@@ -1166,7 +1170,7 @@
       if (!url) return;
       if (!session) { $("socialstatus").textContent = "This device is not connected."; return; }
       try {
-        const res = await fetch("/api/phone/social", { method: "POST", headers: head(), body: JSON.stringify({ session, url }) });
+        const res = await fetch("/api/phone/social", { method: "POST", headers: head(), body: JSON.stringify({ session, url, mp3: document.querySelector('input[name="socialas"]:checked').value === "mp3" }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           $("socialstatus").textContent = data.error || "That link could not be saved.";

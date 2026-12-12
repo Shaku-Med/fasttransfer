@@ -74,8 +74,8 @@ func TestExtractFallsBackWhenBesideIsNotWritable(t *testing.T) {
 
 func TestSocialArgsUsesExtractedFFmpegWithoutPath(t *testing.T) {
 	dir := t.TempDir()
-	ff := filepath.Join(dir, "ffmpeg.exe")
-	if err := os.WriteFile(ff, []byte("MZ"), 0o644); err != nil {
+	ff := filepath.Join(dir, toolFile("ffmpeg"))
+	if err := os.WriteFile(ff, []byte("MZ"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	old := bundledToolsDir
@@ -91,7 +91,7 @@ func TestSocialArgsUsesExtractedFFmpegWithoutPath(t *testing.T) {
 		t.Fatalf("findBin %q", got)
 	}
 	page := "https://youtu.be/abcdefghijk"
-	args := socialArgs(page, filepath.Join(dir, "out"), got)
+	args := socialArgs(page, filepath.Join(dir, "out"), got, false)
 	if args[len(args)-1] != page {
 		t.Fatal(args)
 	}

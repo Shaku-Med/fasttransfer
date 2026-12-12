@@ -6,14 +6,15 @@ Send files from your phone to this PC over the same Wi‑Fi. Screenshots for the
 
 On Windows, double-click `FastTransfer.exe`.
 
-On Linux, download `fasttransfer-linux-amd64` (most PCs) or `fasttransfer-linux-arm64` (ARM boards like a Raspberry Pi) from [Releases](https://github.com/Shaku-Med/fasttransfer/releases/latest), put it in a folder you own, and run:
+On Linux, download `fasttransfer-linux-amd64.tar.gz` (most PCs) or `fasttransfer-linux-arm64.tar.gz` (ARM boards like a Raspberry Pi) from [Releases](https://github.com/Shaku-Med/fasttransfer/releases/latest). Extract it into a folder you own, like your home folder, and double-click `fasttransfer` inside. After the first run FastTransfer is in your app list too.
+
+Grab the `.tar.gz`, not the bare file. A browser download loses the permission to run, so double-clicking the bare file makes the file manager hand it to some other program, like a kernel tool. If a double-click still does that, run it from a terminal in that folder:
 
 ```bash
-chmod +x fasttransfer-linux-amd64
-./fasttransfer-linux-amd64
+./fasttransfer
 ```
 
-It is one static file that works on any distro, Fedora included. The window opens in Chrome, Chromium, Edge or Brave when one is installed, and in your default browser otherwise. ffmpeg and yt-dlp are used when they are installed; on Fedora that is `sudo dnf install ffmpeg-free yt-dlp`. Remote control, PC sound and Hide PC screen are Windows only.
+It is one static file that works on any distro, Fedora included. The window opens in Chrome, Chromium, Edge or Brave when one is installed, and in your default browser otherwise. Social media and Save as MP3 need ffmpeg and yt-dlp. When either is missing, Social media shows Set up tools: one click downloads them from the yt-dlp project's GitHub releases into FastTransfer's own folder, keeps each file only if it matches the SHA-256 that release publishes, and needs no password. Copies installed by your distro work too, like `sudo dnf install ffmpeg-free yt-dlp` on Fedora. Remote control, PC sound and Hide PC screen are Windows only.
 
 If your phone cannot open the link, the firewall is closed. On Fedora run `sudo firewall-cmd --permanent --add-port=8787/tcp` and then `sudo firewall-cmd --reload`; on Ubuntu run `sudo ufw allow 8787/tcp`.
 
@@ -40,6 +41,8 @@ Windows firewall may ask once — allow it on private networks.
 
 Social media saves a public link with yt-dlp, from the PC sidebar or from the device page. The file lands in the save folder under `Social media\<site>\`, for example `Social media\youtube.com\`. A connected device is offered that file with View and Save. If none is connected, the file stays on this PC and is not scheduled.
 
+Pick MP3 next to Download to keep just the sound. Any video already on the PC can be turned into an MP3 too: right-click it under Files and choose Save as MP3. The MP3 lands next to the video, which stays as it was, and an existing file is never overwritten.
+
 Share this one exe. Edge or WebView2 is required. The first launch may extract helper tools next to the exe.
 
 ## Updates
@@ -65,7 +68,7 @@ go run ./cmd/release -version 1.2.0
 gh release create v1.2.0 release/* --title "FastTransfer 1.2.0" --notes "What changed"
 ```
 
-The first line builds and signs the Windows app and both Linux builds into `release/`, each with its own signed manifest. The second publishes it, and every copy offers the update within a few hours. The tag has to be `v` plus the same version.
+The first line builds and signs the Windows app and both Linux builds into `release/`, each with its own signed manifest, plus a `.tar.gz` of each Linux build for first installs. The second publishes it, and every copy offers the update within a few hours. The tag has to be `v` plus the same version.
 
 ## College mode
 
@@ -77,22 +80,18 @@ Files from the phone land in the `files` folder and show up under Received. File
 
 ### Setting up the relay (once)
 
-The relay is `relay/`, a Cloudflare Worker. The free plan is enough and never bills: past the daily limit it just stops answering until the next day.
+Every person uses their own relay, on their own free Cloudflare account. The free plan is enough and never bills: past the daily limit it just stops answering until the next day. Nothing needs installing, not even Node.
 
-1. Make a free account at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
-2. In `relay/`, sign in and publish it:
+1. Under Connect, College mode, press Set up.
+2. Press Open Cloudflare and sign in, or make a free account.
+3. Press Make token. Cloudflare opens with the two permissions FastTransfer needs already picked: Workers Scripts edit and Account Settings read. Press Continue to summary, then Create Token, and copy it.
+4. Paste the token and press Set up. FastTransfer uploads `relay/` to your account through Cloudflare's API and shows each step as it goes. A brand new workers.dev address can take a few minutes to come online.
 
-```bash
-npx wrangler login
-```
+The token is only held in memory for that one setup. It is never written to disk or shown again, and you can delete it on Cloudflare once the relay is up. Only the relay's address is saved, in `relay.json` next to FastTransfer's other settings. Change it any time from the same window. Running Set up again updates the same relay.
 
-```bash
-npx wrangler deploy
-```
+Already have a relay? Open "I already have a relay" and paste its address. To publish one by hand instead, run `npx wrangler deploy` inside `relay/`.
 
-3. Wrangler prints an address like `https://fasttransfer-relay.you.workers.dev`. Paste it under Connect, College mode, then press Start and scan the code.
-
-To put the address into a release so friends get it already filled in, add `-relay https://fasttransfer-relay.you.workers.dev` to `go run ./cmd/release`. Everyone sharing a relay shares its free daily allowance, and nobody sharing it can read anyone else's files.
+Releases never carry a relay address, so nobody else's copy ever uses yours.
 
 ## Many phones at once
 

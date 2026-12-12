@@ -103,7 +103,7 @@ func toolFile(name string) string {
 
 func bundledTool(name string) string {
 	if bundledToolsDir == "" {
-		return ""
+		return fetchedTool(name)
 	}
 	candidate := filepath.Join(bundledToolsDir, toolFile(name))
 	st, err := os.Stat(candidate)
