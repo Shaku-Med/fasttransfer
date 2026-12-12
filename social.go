@@ -28,6 +28,13 @@ var socialMissing = func() string {
 	return "Install yt-dlp, or put it in the same folder as FastTransfer. Install ffmpeg too when a video needs to be merged."
 }()
 
+var ffmpegHint = func() string {
+	if runtime.GOOS == "windows" {
+		return "ffmpeg.exe is not next to FastTransfer. A single file can still download. Merging needs ffmpeg.exe in that same folder."
+	}
+	return "ffmpeg is not set up yet. A single file can still download, but merging video and sound and MP3 need it."
+}()
+
 var (
 	lookupYT     = func() string { return findBesideThenPath("yt-dlp") }
 	lookupFF     = func() string { return findBin("ffmpeg") }
@@ -182,7 +189,7 @@ func socialDir(host string) (dir, rel string, err error) {
 	return abs, filepath.ToSlash(relPath), nil
 }
 
-func socialArgs(pageURL, dir, ffmpeg string) []string {
+func socialArgs(pageURL, dir, ffmpeg string, audio bool) []string {
 	out := filepath.ToSlash(dir) + "/%(title).180B-%(id).32B.%(ext)s"
 	args := []string{
 		"--ignore-config",
@@ -190,13 +197,17 @@ func socialArgs(pageURL, dir, ffmpeg string) []string {
 		"--newline",
 		"--restrict-filenames",
 		"--no-playlist",
-		"-S", "vcodec:h264,res,acodec:aac",
 		"--paths", "temp:" + filepath.ToSlash(dir),
 		"--paths", "home:" + filepath.ToSlash(dir),
 		"-o", out,
 	}
-	if ffmpeg != "" {
-		args = append(args, "--ffmpeg-location", ffmpeg, "--merge-output-format", "mp4")
+	switch {
+	case audio:
+		args = append(args, "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "2", "--ffmpeg-location", ffmpeg)
+	case ffmpeg != "":
+		args = append(args, "-S", "vcodec:h264,res,acodec:aac", "--ffmpeg-location", ffmpeg, "--merge-output-format", "mp4")
+	default:
+		args = append(args, "-S", "vcodec:h264,res,acodec:aac")
 	}
 	args = append(args, "--", pageURL)
 	return args
@@ -211,16 +222,17 @@ func (s *server) socialStart(w http.ResponseWriter, r *http.Request) {
 		URL    string `json:"url"`
 		All    bool   `json:"all"`
 		Device string `json:"device"`
+		MP3    bool   `json:"mp3"`
 	}
 	if !readBody(w, r, &req) {
 		return
 	}
-	code, body := beginSocial(req.URL, req.All, req.Device)
+	code, body := beginSocial(req.URL, req.All, req.Device, req.MP3)
 	writeJSON(w, code, body)
 }
 
 // beginSocial is the one downloader. Desktop and a connected device both use it.
-func beginSocial(raw string, all bool, device string) (int, any) {
+func beginSocial(raw string, all bool, device string, audio bool) (int, any) {
 	page, ok := mediaURL(raw)
 	if !ok {
 		return http.StatusBadRequest, map[string]string{"error": "That link has to start with http:// or https://."}
@@ -228,6 +240,10 @@ func beginSocial(raw string, all bool, device string) (int, any) {
 	bin := lookupYT()
 	if bin == "" {
 		return http.StatusBadRequest, map[string]string{"error": socialMissing}
+	}
+	ff := lookupFF()
+	if audio && ff == "" {
+		return http.StatusBadRequest, map[string]string{"error": ffmpegMissing}
 	}
 	dir, rel, err := socialDir(page.Hostname())
 	if err != nil {
@@ -256,7 +272,7 @@ func beginSocial(raw string, all bool, device string) (int, any) {
 	social.mu.Unlock()
 
 	before := dirNames(dir)
-	go launchSocial(ctx, cancel, bin, socialArgs(page.String(), dir, lookupFF()), dir, rel, before, all, device)
+	go launchSocial(ctx, cancel, bin, socialArgs(page.String(), dir, ff, audio), dir, rel, before, all, device)
 	return http.StatusAccepted, currentSocial()
 }
 
@@ -268,6 +284,7 @@ func (s *server) phoneSocial(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Session string `json:"session"`
 		URL     string `json:"url"`
+		MP3     bool   `json:"mp3"`
 	}
 	if !readBody(w, r, &req) {
 		return
@@ -277,7 +294,7 @@ func (s *server) phoneSocial(w http.ResponseWriter, r *http.Request) {
 		notConnected(w)
 		return
 	}
-	code, body := beginSocial(req.URL, false, handle)
+	code, body := beginSocial(req.URL, false, handle, req.MP3)
 	writeJSON(w, code, body)
 }
 
@@ -594,7 +611,7 @@ func currentSocial() socialView {
 		} else if !yt {
 			view.Hint = socialMissing
 		} else {
-			view.Hint = "ffmpeg.exe is not next to FastTransfer. A single file can still download. Merging needs ffmpeg.exe in that same folder."
+			view.Hint = ffmpegHint
 		}
 	}
 	return view

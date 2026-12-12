@@ -12,6 +12,8 @@
 package main
 
 import (
+	"archive/tar"
+	"compress/gzip"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
@@ -27,6 +29,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 )
 
 var versionRe = regexp.MustCompile(`^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$`)
@@ -94,6 +97,13 @@ func main() {
 			fail(fmt.Errorf("%s/%s: %w", t.goos, t.goarch, err))
 		}
 		files = append(files, filepath.Join(out, t.file), filepath.Join(out, t.manifest), filepath.Join(out, t.manifest+".sig"))
+		if t.goos == "linux" {
+			archive := filepath.Join(out, t.file+".tar.gz")
+			if err := packLinux(filepath.Join(out, t.file), archive); err != nil {
+				fail(fmt.Errorf("%s/%s archive: %w", t.goos, t.goarch, err))
+			}
+			files = append(files, archive)
+		}
 	}
 	fmt.Printf("Upload these to a GitHub release tagged v%s:\n  %s\n", *version, strings.Join(files, "\n  "))
 }
@@ -127,6 +137,68 @@ func buildTarget(t target, out, version string, priv ed25519.PrivateKey) error {
 	}
 	fmt.Printf("Built and signed %s (%.1f MB)\n", exe, float64(size)/(1<<20))
 	return nil
+}
+
+const linuxReadme = `FastTransfer for Linux
+
+Double-click fasttransfer to open it. After the first run it is in your app
+list too, so you can start it from there.
+
+If a double-click opens some other program instead, run it from a terminal:
+
+    ./fasttransfer
+
+Social media downloads and Save as MP3 need yt-dlp and ffmpeg. If they
+are missing, press Set up tools on the Social media page and FastTransfer
+fetches them for you, no password needed.
+`
+
+// packLinux wraps a Linux build in a tar.gz. Browsers drop the run
+// permission from a plain download, which is why double-clicking the bare
+// binary opens it in some other app. Inside the archive it stays runnable.
+func packLinux(bin, archive string) error {
+	data, err := os.ReadFile(bin)
+	if err != nil {
+		return err
+	}
+	f, err := os.Create(archive)
+	if err != nil {
+		return err
+	}
+	gz := gzip.NewWriter(f)
+	tw := tar.NewWriter(gz)
+	now := time.Now().Truncate(time.Second)
+	entries := []struct {
+		name string
+		mode int64
+		body []byte
+	}{
+		{"FastTransfer/fasttransfer", 0o755, data},
+		{"FastTransfer/README.txt", 0o644, []byte(linuxReadme)},
+	}
+	if err := tw.WriteHeader(&tar.Header{Name: "FastTransfer/", Typeflag: tar.TypeDir, Mode: 0o755, ModTime: now}); err != nil {
+		f.Close()
+		return err
+	}
+	for _, e := range entries {
+		if err := tw.WriteHeader(&tar.Header{Name: e.name, Mode: e.mode, Size: int64(len(e.body)), ModTime: now, Typeflag: tar.TypeReg}); err != nil {
+			f.Close()
+			return err
+		}
+		if _, err := tw.Write(e.body); err != nil {
+			f.Close()
+			return err
+		}
+	}
+	if err := tw.Close(); err != nil {
+		f.Close()
+		return err
+	}
+	if err := gz.Close(); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
 }
 
 func makeKey(path string) error {

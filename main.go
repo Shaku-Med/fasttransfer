@@ -96,6 +96,7 @@ func main() {
 	}
 
 	afterUpdate()
+	installLauncher()
 	useDeviceFile(filepath.Join(appDir, "devices.json"))
 	useInboxFile(filepath.Join(appDir, "received.json"))
 	useControlFile(filepath.Join(appDir, "control.json"))
@@ -146,6 +147,7 @@ func main() {
 	}
 	go func() { _ = srv.Serve(ln) }()
 	extractBundledTools()
+	useFetchedTools()
 	go hub.run(stopCh)
 	go docs.run(stopCh)
 	go control.run(stopCh)
@@ -185,6 +187,8 @@ func (s *server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/zip", guardLocal(s.zipNames))
 	mux.HandleFunc("POST /api/save", guardLocal(s.saveText))
 	mux.HandleFunc("POST /api/rename", guardLocal(s.renameEntry))
+	mux.HandleFunc("GET /api/desk/mp3", guardLocal(s.deskMP3Status))
+	mux.HandleFunc("POST /api/desk/mp3", guardLocal(s.deskMP3))
 	mux.HandleFunc("POST /api/delete", guardLocal(s.deleteFile))
 	mux.HandleFunc("GET /qr.png", guardLocal(s.qr))
 	mux.HandleFunc("POST /api/shutdown", guardLocal(s.shutdown))
@@ -273,6 +277,8 @@ func (s *server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/social", guardLocal(s.socialStatus))
 	mux.HandleFunc("POST /api/social", guardLocal(s.socialStart))
 	mux.HandleFunc("POST /api/social/cancel", guardLocal(s.socialCancel))
+	mux.HandleFunc("GET /api/desk/tools", guardLocal(s.deskTools))
+	mux.HandleFunc("POST /api/desk/tools", guardLocal(s.deskToolsSet))
 	mux.HandleFunc("GET /api/schedule", guardLocal(s.scheduleList))
 	mux.HandleFunc("POST /api/schedule/cancel", guardLocal(s.scheduleCancel))
 	mux.HandleFunc("POST /api/schedule/run", guardLocal(s.scheduleRun))
